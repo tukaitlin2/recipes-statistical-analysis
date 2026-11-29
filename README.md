@@ -85,7 +85,6 @@ Below is a sample of the cleaned dataset. For readability purposes, I removed co
 
 ### Univariate Analysis
 
-#### Distribution of Number of Ingredients
 <iframe
     src="assets/ingredients_distribution.html"
     width="100%"
@@ -93,9 +92,50 @@ Below is a sample of the cleaned dataset. For readability purposes, I removed co
     frameborder="0"
 ></iframe>
 
+Based on the histogram examining the number of ingredients required for recipes in the dataset, I noticed that the distribution is unimodal and right-skewed. This indicates that most recipes require between 4-14 ingredients, however, the most common range of ingredients is 8-9 with approximately 17,000 recipes. As the number of ingredients increases, the freqency of the recipes gradually decrease. Overall, this distribution suggests that most recipes on Food.com require a moderate number of ingredients and recipes with a high number of ingredients required are less common. 
+
 ### Bivariate Analysis
 
+<iframe
+    src="assets/ingredients_vs_rating.html"
+    width="100%"
+    height="500"
+    frameborder="0"
+></iframe>
+
+The scatterplot illustrates the relationship between the number of ingredients required for a recipe and its average rating. The color intensity also represents the number of recipes that share the same ingredient count and average rating with a darker shade of purple indicating higher frequencies. 
+
+Recipes with approximately 5-15 ingredients are more concentrated around ratings of 4-5. As the number of ingredients increases beyond 20, the frequency of recipes notably decrease. 
+
+Overall, there does not appear to be a strong linear relationship between the number of ingredients and average recipe ratings. Recipes with both fewer or more ingrdients are both capable of receiving high ratings.
+
+<iframe
+    src="assets/time_vs_rating.html"
+    width="100%"
+    height="500"
+    frameborder="0"
+></iframe>
+
+From the box plot, all four prepartion time categories have a median rating of approximately 5. Recipes requiring 0-30 minutes and 60-120 minutes appear to have slightly smaller interquartile ranges, indicating more consistent ratings within the middle 50% of their distributions. All four categories also contain lower-rated outliers, with some recipes receiving average ratings as low as 1. Overall, all four preparation times show similar distributions which does not indicate that longer preparation times lead to higher average ratings.
+
 ### Interesting Aggregates
+
+The following grouped table summarizes the number of recipes,
+mean rating, and mean number of ingredients across different
+preparation time categories.
+
+<div style="overflow-x: auto;" markdown="1">
+
+| time_category   |   number_of_recipes |   mean_rating |   mean_ingredients |
+|:----------------|--------------------:|--------------:|-------------------:|
+| 0-30 min        |               37311 |         4.645 |              7.807 |
+| 30-60 min       |               25416 |         4.607 |             10.091 |
+| 60-120 min      |               12328 |         4.627 |             10.973 |
+| 120+ min        |                8726 |         4.594 |             10.194 |
+
+</div>
+
+The table shows that recipes with longer preparation times generally require more ingredients, however, despite the increase in ingredients, the mean ratings remain relatively consistent across all four categories.  Recipes requiring 0–30 minutes have the highest mean rating of 4.645, while recipes requiring 120+ minutes have the lowest mean rating of 4.594. This suggests that spending more time and using more ingredients does not necessarily result in higher recipe ratingsn.
 
 ## Assessment of Missingness
 
