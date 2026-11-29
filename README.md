@@ -85,6 +85,14 @@ Below is a sample of the cleaned dataset. For readability purposes, I removed co
 
 ### Univariate Analysis
 
+#### Distribution of Number of Ingredients
+<iframe
+    src="assets/ingredients_distribution.html"
+    width="100%"
+    height="500"
+    frameborder="0"
+></iframe>
+
 ### Bivariate Analysis
 
 ### Interesting Aggregates
