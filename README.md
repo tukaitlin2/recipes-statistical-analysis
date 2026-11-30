@@ -135,9 +135,51 @@ preparation time categories.
 
 </div>
 
-The table shows that recipes with longer preparation times generally require more ingredients, however, despite the increase in ingredients, the mean ratings remain relatively consistent across all four categories.  Recipes requiring 0–30 minutes have the highest mean rating of 4.645, while recipes requiring 120+ minutes have the lowest mean rating of 4.594. This suggests that spending more time and using more ingredients does not necessarily result in higher recipe ratingsn.
+The table shows that recipes with longer preparation times generally require more ingredients, however, despite the increase in ingredients, the mean ratings remain relatively consistent across all four categories.  Recipes requiring 0–30 minutes have the highest mean rating of 4.645, while recipes requiring 120+ minutes have the lowest mean rating of 4.594. This suggests that spending more time and using more ingredients does not necessarily result in higher recipe ratings.
 
 ## Assessment of Missingness
+
+### NMAR Analysis
+
+The 'average_rating' column is likely NMAR (Not Missing At Random). The missingness is related to the values themselves for the following reason:
+
+1. **Negative Review:** Users who have a negative experience with the a recipe may choose to not leave a rating. This means that recipes that would recieve low ratings can have missing values instead.
+
+### Missingness Dependency
+
+I conducted permutation tests to determine whether the missingness of 'average_rating' depends on other columns.
+
+**Test 1: Missingness vs. Ingredients**
+
+**Null Hypothesis:** The missingness of 'average_rating' does not depend on 'n_ingredients'.
+**Alternate Hypothesis:** The missingness of 'average_rating' depends on 'n_ingredients'.
+**Test Statistic:** Absolute difference in means between recipes with missing ratings and recipes with non-missing ratings.
+
+<iframe
+    src="assets/ingredient_missingness.html"
+    width="100%"
+    height="500"
+    frameborder="0"
+></iframe>
+
+**Result:** After performing 1,000 permutations, I obtained a p-value of approximately **0.000999**. As shown in the histogram, the observed test statistic lies at the extreme right of the empirical distributrion. Since the p-value is less than the significance level of 0.05, we **reject the null hypothesis**. 
+
+This shows that there is evidence that the missingness of 'average_rating' depends on the number of ingredients required for a recipe. It is possible that recipes that require different levels of effort may influence a user's wilingness to prepare the recipe and leave a rating.
+
+**Test 2: Missingness vs. Sodium**
+
+**Null Hypothesis:** The missingness of 'average_rating' does not depend on 'sodium'.
+**Alternate Hypothesis:** The missingness of 'average_rating' depends on 'sodium'.
+**Test Statistic:** Absolute difference in means between recipes with missing ratings and recipes with non-missing ratings.
+
+<iframe
+    src="assets/sodium_missingness.html"
+    width="100%"
+    height="500"
+    frameborder="0"
+></iframe>
+
+**Result:** After performing 1,000 permutations, I obtained a p-value of approximately **0.8951**. The above histogram shows that the line lies towards the left of distribution. Our p-value is greater than the significance level of 0.05 which means that I **fail to reject the null hypothesis**. There is not enough evidence to suggest that missingness of 'average_rating' depends on 'sodium'.
 
 ## Hypothesis Testing
 
