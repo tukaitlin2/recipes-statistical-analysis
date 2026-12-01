@@ -249,6 +249,111 @@ these features allows us to make predictions.
 
 ## Baseline Model
 
+### Model Description
+The baseline model uses a **Linear Regression Model** to predict the average rating of a recipe based on its number of ingredients and preparation time.
+
+**Features (2 total):** 
+- `n_ingredients` (quantitative): Number of ingredients 
+  required for a recipe.
+- `minutes` (quantitative): Total preparation time of a 
+  recipe in minutes.
+
+**Feature Encoding:**
+Both features are quantitative. I used `SimpleImputer` with a median strategy to handle any potential missing values in our predictive features.
+
+The preprocessing and Linear Regression model were implemented 
+together in a single `sklearn` Pipeline.
+
+**Training and Testing**
+I split the dataset into 80% training data and 20% testing data using a random state of 42. The model was trained on the training set and was measured based on the testing set to test its ability to generalize to unseen recipes. 
+
+### Performance
+
+| Metric   |   Training Set |   Test Set |   Mean-Only Benchmark |
+|:---------|---------------:|-----------:|----------------------:|
+| MAE      |         0.4663 |     0.4652 |                0.4651 |
+| RMSE     |         0.642  |     0.6359 |                0.6359 |
+
+### Assessment
+The baseline Linear Regression model achieves a test RMSE of 0.6359 and a test MAE of 0.4652. The training and testing errors are relatively similar. 
+
+When comparing the baseline model to the naive benchmark that predicts the mean rating of the training dataset for every recipe, there is nearly identical performance. Both models achieve an RMSE of 0.6359 when rouded to four decimal places, while the benchmark achieves a slightly lower MAE of 0.4651.
+
+In other words, the baseline model is not considered good because it does not meaningfully outperform the naive benchmark.
+
 ## Final Model
+### Features Added
+
+For the final model, we expanded our original feature set to include additional information about recipe complexity, preparation time, and nutritional characteristics.
+
+Our baseline model used two quantitative features: `n_ingredients` and `minutes`.
+
+Our final model uses **12 quantitative features,** including two engineered features.
+
+**Original Features:**
+- `n_ingredients`: Number of ingredients
+- `minutes`: Total recipe preparation and cooking time
+- `n_steps`: Number of preparation steps
+- `calories`: Calorie content
+- `total_fat`: Total fat content
+- `sugar`: Sugar content
+- `sodium`: Sodium content
+- `protein`: Protein content
+- `saturated_fat`: Carbohydrate content
+
+**Engineered Features:**
+- `log_minutes`: A logarithmic transformation of preparation time using np.log1p(minutes)
+- `steps_per_ingredient`: Number of preparation steps divided by the number of ingredients.
+
+### Why These Features Many Improve Performance
+We engineered two new features to capture additional characteristics of recipe complexity.
+
+**Log Preparation Time:** Some recipes have unusually long preparation times so applying a logarithmic transformation compresses the range of extreme values, potentially helping the model identify relationships across different preparation times. 
+
+**Steps per Ingredient:** This feature measures preparation complexity relative to ingredient count. Two recipes may require the same number of ingredients but have very different numbers of preparation steps, which could affect user satisfaction.
+
+### Model Algorithm and Hyperparameter Tuning
+For the final model, I decided to use the **Random Forest Regressor**. Random Forest can capture nonlinear relationships and interactions between features that Linear Regression may not identify.
+
+I used **GridSearchCV** with three-fold cross-validation to tune the following parameters:
+
+| Hyperparameter | Values Tested | Best Value |
+|---|---|---|
+| `n_estimators` | 50, 100 | 100 |
+| `max_depth` | 5, 10, 15 | 10 |
+| `min_samples_leaf` | 10, 30 | 30 |
+
+The best cross-validation RSME was 0.6404.
+
+### Performance Comparison
+
+| Model | Test MAE | Test RMSE |
+|---|---:|---:|
+| Baseline (Linear Regression) | 0.4652 | 0.6359 |
+| Final (Random Forest) | **0.4627** | **0.6345** |
+| **Improvement** | **0.0025** | **0.0014** |
+
+### Training vs. Testing Performance
+
+| Metric | Training Set | Test Set |
+|---|---:|---:|
+| MAE | 0.4533 | 0.4627 |
+| RMSE | 0.6271 | 0.6345 |
+
+The training and testing errors are relatively similar, suggesting that our final model does not exhibit severe overfitting.
+
+### Interpreting the Results
+The final Random Forest model achieved a test MAE of **0.4627** and RMSE of **0.6345**, compared to the baseline model's MAE of 0,4652 and RMSE of 0.6359.
+
+This represents a **0.22% improvement in RMSE**.
+
+There is small improvement from the final model than the baseline model. The additional features and Random Forest algorithm may help capture relationships that were not represented by the original Linear Regression model.
+
+However, the small improvement suggests that recipe ratings may be influenced by other factors that are not directly represented in our dataset.
+
+### Conclusion
+The final model successfully improved upon the baseline by incorporating additional nutritional information, engineered features, and hyperparameter tuning.
+
+While the improvement in predictive accuracy was modest, the results demonstrate that more complex models can capture additonal patterns in recipe characteristics. However, predicting subjective user ratings remains challenging.
 
 ## Fairness Analysis
