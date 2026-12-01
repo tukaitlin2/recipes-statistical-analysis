@@ -38,15 +38,15 @@ The data cleaning process involved several key steps:
 
 2. **Handling zero ratings:** Replaced any ratings of 0 with NaN because these values are missing rather than actual user ratings.
 
-3. **Calculating average ratings:** Calculated the average rating for each recipe and stored it in a column called 'average_rating'.
+3. **Calculating average ratings:** Calculated the average rating for each recipe and stored it in a column called `average_rating`.
 
 4. **Creating a recipe-level dataset:** Combined average ratings with the original recipe information so each row is an individual recipe.
 
-5. **Handling invalid values:** Replace nonpositive values in 'minutes' and 'n_ingredients' columns with NaN because these values do not represent realistic recipe characteristics.
+5. **Handling invalid values:** Replace nonpositive values in `minutes` and `n_ingredients` columns with NaN because these values do not represent realistic recipe characteristics.
 
 6. **Categorizing preparation times:** Created a new column called 'time_category' to group recipes based on their preparation time.
 
-7. **Extracting nutritional information:** Separated the 'nutrition' column into seven different columns representing calories, total fat, sugar, sodium, protein, saturated fat, and carbohydrates.
+7. **Extracting nutritional information:** Separated the `nutrition` column into seven different columns representing calories, total fat, sugar, sodium, protein, saturated fat, and carbohydrates.
 
 After completing these steps, our resulting dataset contains 
 **83,782 rows and 21 columns**.
@@ -141,18 +141,20 @@ The table shows that recipes with longer preparation times generally require mor
 
 ### NMAR Analysis
 
-The 'average_rating' column is likely NMAR (Not Missing At Random). The missingness is related to the values themselves for the following reason:
+The `average_rating` column is likely NMAR (Not Missing At Random). The missingness is related to the values themselves for the following reason:
 
 1. **Negative Review:** Users who have a negative experience with the a recipe may choose to not leave a rating. This means that recipes that would recieve low ratings can have missing values instead.
 
 ### Missingness Dependency
 
-I conducted permutation tests to determine whether the missingness of 'average_rating' depends on other columns.
+I conducted permutation tests to determine whether the missingness of `average_rating` depends on other columns.
 
 **Test 1: Missingness vs. Ingredients**
 
-**Null Hypothesis:** The missingness of 'average_rating' does not depend on 'n_ingredients'.
-**Alternate Hypothesis:** The missingness of 'average_rating' depends on 'n_ingredients'.
+**Null Hypothesis:** The missingness of `average_rating` does not depend on `n_ingredients`.
+
+
+**Alternate Hypothesis:** The missingness of `average_rating` depends on `n_ingredients`.
 **Test Statistic:** Absolute difference in means between recipes with missing ratings and recipes with non-missing ratings.
 
 <iframe
@@ -164,12 +166,14 @@ I conducted permutation tests to determine whether the missingness of 'average_r
 
 **Result:** After performing 1,000 permutations, I obtained a p-value of approximately **0.000999**. As shown in the histogram, the observed test statistic lies at the extreme right of the empirical distributrion. Since the p-value is less than the significance level of 0.05, we **reject the null hypothesis**. 
 
-This shows that there is evidence that the missingness of 'average_rating' depends on the number of ingredients required for a recipe. It is possible that recipes that require different levels of effort may influence a user's wilingness to prepare the recipe and leave a rating.
+This shows that there is evidence that the missingness of `average_rating` depends on the number of ingredients required for a recipe. It is possible that recipes that require different levels of effort may influence a user's wilingness to prepare the recipe and leave a rating.
 
 **Test 2: Missingness vs. Sodium**
 
-**Null Hypothesis:** The missingness of 'average_rating' does not depend on 'sodium'.
-**Alternate Hypothesis:** The missingness of 'average_rating' depends on 'sodium'.
+**Null Hypothesis:** The missingness of `average_rating` does not depend on `sodium`.
+
+**Alternate Hypothesis:** The missingness of `average_rating` depends on `sodium`.
+
 **Test Statistic:** Absolute difference in means between recipes with missing ratings and recipes with non-missing ratings.
 
 <iframe
@@ -182,8 +186,66 @@ This shows that there is evidence that the missingness of 'average_rating' depen
 **Result:** After performing 1,000 permutations, I obtained a p-value of approximately **0.8951**. The above histogram shows that the line lies towards the left of distribution. Our p-value is greater than the significance level of 0.05 which means that I **fail to reject the null hypothesis**. There is not enough evidence to suggest that missingness of 'average_rating' depends on 'sodium'.
 
 ## Hypothesis Testing
+I conducted a permutation test to determine whether ingredient counts affect the average rating.
+
+**Null Hypothesis (H<sub>0</sub>):** Recipes with more ingredients and recipes with fewer ingredients have the same mean average rating.
+
+**Alternative Hypothesis (H<sub>1</sub>):** Recipes with more ingredients have a higher mean average rating that recipes with fewer ingredients.
+
+**Test Statistic:** Difference in mean average recipe ratings
+
+**Significance:** α = 0.05
+
+<iframe
+    src="assets/hypothesis_test.html"
+    width="100%"
+    height="500"
+    frameborder="0"
+></iframe>
+
+### Conclusion
+After performing 1,000 permutations, I got an observed test staistic of **~0.0040** and a p-value of **0.8022**. Since our p-value is greater than our significance level of 0.05, we **fail to reject the null hypothesis**.
+
+The histogram shows the difference in mean recipe ratings under the null hypothesis. The red line represents our observed test statistic which falls within the main portion of the distribution. 
+
+These results indicate that there is **not enough evidence to conclude** that recipes requiring more ingredients receive higher average ratings. Increasing the number of ingredients does not necessarily lead to greater user satisfaction. Simpler recipes may receive the same ratings as more complex recipes.
 
 ## Framing a Prediction Problem
+
+**Prediction Problem:** Given the characteristics of a Food.com
+recipe, predict the average rating it will receive from users.
+
+**Type:** Regression
+
+**Target Variable:** `average_rating` (average user rating on a
+scale of 1 to 5)
+
+**Evaluation Metric:** Root Mean Squared Error (RMSE)
+
+**Why RMSE?** RMSE measures the difference between predicted
+and actual recipe ratings. I chose RMSE over Mean Absolute
+Error (MAE) because it penalizes larger prediction errors more
+heavily. Additionally, RMSE is measured in the same units as
+our response variable, making the model's prediction errors
+easier to interpret.
+
+**Features Available at Time of Prediction** (all known before
+a recipe receives user ratings):
+
+- `n_ingredients`: Number of ingredients required
+- `minutes`: Total preparation time
+- `n_steps`: Number of cooking instructions
+- `calories`: Calorie content
+- `total_fat`: Total fat content (% daily value)
+- `sugar`: Sugar content (% daily value)
+- `sodium`: Sodium content (% daily value)
+- `protein`: Protein content (% daily value)
+- `saturated_fat`: Saturated fat content (% daily value)
+- `carbohydrates`: Carbohydrate content (% daily value)
+
+All of these characteristics are available when a recipe is
+published, before users submit their ratings. Therefore, using
+these features allows us to make predictions.
 
 ## Baseline Model
 
