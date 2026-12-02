@@ -264,7 +264,7 @@ Both features are quantitative. I used `SimpleImputer` with a median strategy to
 The preprocessing and Linear Regression model were implemented 
 together in a single `sklearn` Pipeline.
 
-**Training and Testing**
+**Training and Testing:**
 I split the dataset into 80% training data and 20% testing data using a random state of 42. The model was trained on the training set and was measured based on the testing set to test its ability to generalize to unseen recipes. 
 
 ### Performance
@@ -357,3 +357,59 @@ The final model successfully improved upon the baseline by incorporating additio
 While the improvement in predictive accuracy was modest, the results demonstrate that more complex models can capture additonal patterns in recipe characteristics. However, predicting subjective user ratings remains challenging.
 
 ## Fairness Analysis
+We want to determine whether our Final Random Forest model performs differently for recipes with fewer ingredients compared to recipes with more ingredients.
+
+We will divide recipes into two groups based on the median number of ingredients in the training data:
+
+### Groups
+- **Group X:** Recipes with more than the median number of ingredients
+- **Group Y:** Recipes with the median number of ingredients or fewer
+
+### Evaluation Metric
+Root Mean Sqaured Error (RMSE) will be used to evaluate our model's performance for each group. RMSE measures prediction error and penalizes large errors more heavily. A lower RMSE indicates better model performance.
+
+### Hypotheses
+**Null Hypothesis (H<sub>0</sub>):** Our model performs equally well for recipes with more ingredients and recipes with fewer ingredients. Any observed difference in RMSE is due to random choice.
+
+**Alternative Hypothesis (H<sub>1</sub>):** Our model performs worse for recipes with more ingredients than for recipes with fewer ingredients, resulting in higher RMSE.
+
+### Test Statistic
+The difference in RMSE between two groups:
+
+**RMSE (More Ingredients) - RMSE (Fewer Ingredients)**
+
+A positive difference indicates that the model produces larger prediction errors for recipes with more ingredients.
+
+I also performed a one-sided permutation test with **1,000 permutations** and used a significance level of **0.05**.
+
+### Results
+
+<iframe
+    src="assets/fairness_analysis.html"
+    width="100%"
+    height="500"
+    frameborder="0"
+></iframe>
+
+| Ingredient Group | RMSE |
+|---|---:|
+| Fewer Ingredients | 0.64 |
+| More Ingredients | 0.62 |
+
+| Test Statistic | Value |
+|---|---:|
+| Observed RMSE Difference | -0.0197 |
+| P-value | 0.9011 |
+| Significance Level | 0.05 |
+| Decision | Fail to Reject H₀ |
+
+The observed test statistic was approximately -0.0197, indicating that the model had a slightly lower RMSE for recipes with more ingredients.
+
+However, the permutation test produced a p-value of approximately 0.9011, which is greater than our significance level of 0.05 so we therefore, fail to reject the null hypothesis. 
+
+There is not evidence to conclude that our model performs worse for recipes with more ingredients compared to recipes with fewer ingredients.
+
+### Conclusion
+Although our model had slightly different prediction errors between the two groups, our one-sided permutation test did not find statistically significant evidence that the model performs worse for recipes with more ingredients.
+
+This result does not prove that our model performs equally well for both groups. It only indicates that we did not find sufficient evidence of worse performance for Group X under our chosen test.
