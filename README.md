@@ -11,7 +11,7 @@ For this project, we will analyze a dataset of recipes and user reviews from Foo
 
 **What is the relationship between the number of ingredients, preparation time, and average recipe ratings?**
 
-This question is relevant to home cooks and food bloggers who want to understand want makes a recipe more appealing to users. Many people have limited time and resources when preparing meals, making the balance between quality and convenience a priority when choosing a recipe. By analyzing the number of ingredients, preparation time, and average ratings, I hope to discover whether more complex recipes tend to recieve higher ratings or whether simpler recipes are rated just as highly.
+This question is relevant to home cooks and food bloggers who want to understand want makes a recipe more appealing to users. Many people have limited time and resources when preparing meals, making the balance between quality and convenience a priority when choosing a recipe. By analyzing the number of ingredients, preparation time, and average ratings, I hope to discover whether more complex recipes tend to receive higher ratings or whether simpler recipes are rated just as highly.
 
 ## Dataset Overview
 
@@ -92,7 +92,7 @@ Below is a sample of the cleaned dataset. For readability purposes, I removed co
     frameborder="0"
 ></iframe>
 
-Based on the histogram examining the number of ingredients required for recipes in the dataset, I noticed that the distribution is unimodal and right-skewed. This indicates that most recipes require between 4-14 ingredients, however, the most common range of ingredients is 8-9 with approximately 17,000 recipes. As the number of ingredients increases, the freqency of the recipes gradually decrease. Overall, this distribution suggests that most recipes on Food.com require a moderate number of ingredients and recipes with a high number of ingredients required are less common. 
+Based on the histogram examining the number of ingredients required for recipes in the dataset, I noticed that the distribution is unimodal and right-skewed. This indicates that most recipes require between 4-14 ingredients, however, the most common range of ingredients is 8-9 with approximately 17,000 recipes. As the number of ingredients increases, the frequency of the recipes gradually decrease. Overall, this distribution suggests that most recipes on Food.com require a moderate number of ingredients and recipes with a high number of ingredients required are less common. 
 
 ### Bivariate Analysis
 
@@ -107,7 +107,7 @@ The scatterplot illustrates the relationship between the number of ingredients r
 
 Recipes with approximately 5-15 ingredients are more concentrated around ratings of 4-5. As the number of ingredients increases beyond 20, the frequency of recipes notably decrease. 
 
-Overall, there does not appear to be a strong linear relationship between the number of ingredients and average recipe ratings. Recipes with both fewer or more ingrdients are both capable of receiving high ratings.
+Overall, there does not appear to be a strong linear relationship between the number of ingredients and average recipe ratings. Recipes with both fewer or more ingredients are both capable of receiving high ratings.
 
 <iframe
     src="assets/time_vs_rating.html"
@@ -116,7 +116,7 @@ Overall, there does not appear to be a strong linear relationship between the nu
     frameborder="0"
 ></iframe>
 
-From the box plot, all four prepartion time categories have a median rating of approximately 5. Recipes requiring 0-30 minutes and 60-120 minutes appear to have slightly smaller interquartile ranges, indicating more consistent ratings within the middle 50% of their distributions. All four categories also contain lower-rated outliers, with some recipes receiving average ratings as low as 1. Overall, all four preparation times show similar distributions which does not indicate that longer preparation times lead to higher average ratings.
+From the box plot, all four preparation time categories have a median rating of approximately 5. Recipes requiring 0-30 minutes and 60-120 minutes appear to have slightly smaller interquartile ranges, indicating more consistent ratings within the middle 50% of their distributions. All four categories also contain lower-rated outliers, with some recipes receiving average ratings as low as 1. Overall, all four preparation times show similar distributions which does not indicate that longer preparation times lead to higher average ratings.
 
 ### Interesting Aggregates
 
@@ -141,9 +141,11 @@ The table shows that recipes with longer preparation times generally require mor
 
 ### NMAR Analysis
 
-The `average_rating` column is likely NMAR (Not Missing At Random). The missingness is related to the values themselves for the following reason:
+### NMAR Analysis
 
-1. **Negative Review:** Users who have a negative experience with the a recipe may choose to not leave a rating. This means that recipes that would recieve low ratings can have missing values instead.
+The `average_rating` column could potentially be NMAR (Not Missing At Random). Users who have negative experiences with a recipe might be less likely to leave a rating. If the likelihood of a rating being missing depends on the unobserved rating itself, the missingness would be NMAR.
+
+However, we cannot confirm that the data are NMAR based on the observed dataset alone. Additional information about whether users prepared a recipe, their reviewing habits, and their reasons for not submitting ratings could help explain the missingness. If these observed variables sufficiently explained the missingness, it might instead be considered MAR (Missing At Random).
 
 ### Missingness Dependency
 
@@ -204,7 +206,7 @@ I conducted a permutation test to determine whether ingredient counts affect the
 ></iframe>
 
 ### Conclusion
-After performing 1,000 permutations, I got an observed test staistic of **~0.0040** and a p-value of **0.8022**. Since our p-value is greater than our significance level of 0.05, we **fail to reject the null hypothesis**.
+After performing 1,000 permutations, I got an observed test statistic of **-0.0040** and a p-value of **0.8022**. Since our p-value is greater than our significance level of 0.05, we **fail to reject the null hypothesis**.
 
 The histogram shows the difference in mean recipe ratings under the null hypothesis. The red line represents our observed test statistic which falls within the main portion of the distribution. 
 
@@ -299,13 +301,14 @@ Our final model uses **12 quantitative features,** including two engineered feat
 - `sugar`: Sugar content
 - `sodium`: Sodium content
 - `protein`: Protein content
-- `saturated_fat`: Carbohydrate content
+- `saturated_fat`: Saturated Fat content
+- `carbohydrates`: Carbohydrate content
 
 **Engineered Features:**
 - `log_minutes`: A logarithmic transformation of preparation time using np.log1p(minutes)
 - `steps_per_ingredient`: Number of preparation steps divided by the number of ingredients.
 
-### Why These Features Many Improve Performance
+### Why These Features May Improve Performance
 We engineered two new features to capture additional characteristics of recipe complexity.
 
 **Log Preparation Time:** Some recipes have unusually long preparation times so applying a logarithmic transformation compresses the range of extreme values, potentially helping the model identify relationships across different preparation times. 
@@ -323,7 +326,7 @@ I used **GridSearchCV** with three-fold cross-validation to tune the following p
 | `max_depth` | 5, 10, 15 | 10 |
 | `min_samples_leaf` | 10, 30 | 30 |
 
-The best cross-validation RSME was 0.6404.
+The best cross-validation RMSE was 0.6404.
 
 ### Performance Comparison
 
@@ -343,7 +346,7 @@ The best cross-validation RSME was 0.6404.
 The training and testing errors are relatively similar, suggesting that our final model does not exhibit severe overfitting.
 
 ### Interpreting the Results
-The final Random Forest model achieved a test MAE of **0.4627** and RMSE of **0.6345**, compared to the baseline model's MAE of 0,4652 and RMSE of 0.6359.
+The final Random Forest model achieved a test MAE of **0.4627** and RMSE of **0.6345**, compared to the baseline model's MAE of 0.4652 and RMSE of 0.6359.
 
 This represents a **0.22% improvement in RMSE**.
 
@@ -366,10 +369,10 @@ We will divide recipes into two groups based on the median number of ingredients
 - **Group Y:** Recipes with the median number of ingredients or fewer
 
 ### Evaluation Metric
-Root Mean Sqaured Error (RMSE) will be used to evaluate our model's performance for each group. RMSE measures prediction error and penalizes large errors more heavily. A lower RMSE indicates better model performance.
+Root Mean Squared Error (RMSE) will be used to evaluate our model's performance for each group. RMSE measures prediction error and penalizes large errors more heavily. A lower RMSE indicates better model performance.
 
 ### Hypotheses
-**Null Hypothesis (H<sub>0</sub>):** Our model performs equally well for recipes with more ingredients and recipes with fewer ingredients. Any observed difference in RMSE is due to random choice.
+**Null Hypothesis (H<sub>0</sub>):** Our model performs equally well for recipes with more ingredients and recipes with fewer ingredients. Any observed difference in RMSE is due to random chance.
 
 **Alternative Hypothesis (H<sub>1</sub>):** Our model performs worse for recipes with more ingredients than for recipes with fewer ingredients, resulting in higher RMSE.
 
