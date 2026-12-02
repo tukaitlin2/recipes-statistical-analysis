@@ -135,11 +135,11 @@ preparation time categories.
 
 </div>
 
+The preparation-time categories include 83,781 recipes, one fewer than the total dataset. This is because one recipe has a missing preparation-time value after cleaning and therefore cannot be assigned to a time category.
+
 The table shows that recipes with longer preparation times generally require more ingredients, however, despite the increase in ingredients, the mean ratings remain relatively consistent across all four categories.  Recipes requiring 0–30 minutes have the highest mean rating of 4.645, while recipes requiring 120+ minutes have the lowest mean rating of 4.594. This suggests that spending more time and using more ingredients does not necessarily result in higher recipe ratings.
 
 ## Assessment of Missingness
-
-### NMAR Analysis
 
 ### NMAR Analysis
 
@@ -166,9 +166,9 @@ I conducted permutation tests to determine whether the missingness of `average_r
     frameborder="0"
 ></iframe>
 
-**Result:** After performing 1,000 permutations, I obtained a p-value of approximately **0.000999**. As shown in the histogram, the observed test statistic lies at the extreme right of the empirical distributrion. Since the p-value is less than the significance level of 0.05, we **reject the null hypothesis**. 
+**Result:** After performing 1,000 permutations, I obtained a p-value of approximately **0.000999**. As shown in the histogram, the observed test statistic lies at the extreme right of the empirical distribution. Since the p-value is less than the significance level of 0.05, we **reject the null hypothesis**. 
 
-This shows that there is evidence that the missingness of `average_rating` depends on the number of ingredients required for a recipe. It is possible that recipes that require different levels of effort may influence a user's wilingness to prepare the recipe and leave a rating.
+This shows that there is evidence that the missingness of `average_rating` depends on the number of ingredients required for a recipe. It is possible that recipes that require different levels of effort may influence a user's willingness to prepare the recipe and leave a rating.
 
 **Test 2: Missingness vs. Sodium**
 
@@ -192,7 +192,7 @@ I conducted a permutation test to determine whether ingredient counts affect the
 
 **Null Hypothesis (H<sub>0</sub>):** Recipes with more ingredients and recipes with fewer ingredients have the same mean average rating.
 
-**Alternative Hypothesis (H<sub>1</sub>):** Recipes with more ingredients have a higher mean average rating that recipes with fewer ingredients.
+**Alternative Hypothesis (H<sub>1</sub>):** Recipes with more ingredients have a higher mean average rating than recipes with fewer ingredients.
 
 **Test Statistic:** Difference in mean average recipe ratings
 
@@ -279,7 +279,7 @@ I split the dataset into 80% training data and 20% testing data using a random s
 ### Assessment
 The baseline Linear Regression model achieves a test RMSE of 0.6359 and a test MAE of 0.4652. The training and testing errors are relatively similar. 
 
-When comparing the baseline model to the naive benchmark that predicts the mean rating of the training dataset for every recipe, there is nearly identical performance. Both models achieve an RMSE of 0.6359 when rouded to four decimal places, while the benchmark achieves a slightly lower MAE of 0.4651.
+When comparing the baseline model to the naive benchmark that predicts the mean rating of the training dataset for every recipe, there is nearly identical performance. Both models achieve an RMSE of 0.6359 when rounded to four decimal places, while the benchmark achieves a slightly lower MAE of 0.4651.
 
 In other words, the baseline model is not considered good because it does not meaningfully outperform the naive benchmark.
 
@@ -350,14 +350,14 @@ The final Random Forest model achieved a test MAE of **0.4627** and RMSE of **0.
 
 This represents a **0.22% improvement in RMSE**.
 
-There is small improvement from the final model than the baseline model. The additional features and Random Forest algorithm may help capture relationships that were not represented by the original Linear Regression model.
+The final model shows a small improvement over the baseline model. The additional features and Random Forest algorithm may help capture relationships that were not represented by the original Linear Regression model.
 
 However, the small improvement suggests that recipe ratings may be influenced by other factors that are not directly represented in our dataset.
 
 ### Conclusion
 The final model successfully improved upon the baseline by incorporating additional nutritional information, engineered features, and hyperparameter tuning.
 
-While the improvement in predictive accuracy was modest, the results demonstrate that more complex models can capture additonal patterns in recipe characteristics. However, predicting subjective user ratings remains challenging.
+While the improvement in predictive accuracy was modest, the results demonstrate that more complex models can capture additional patterns in recipe characteristics. However, predicting subjective user ratings remains challenging.
 
 ## Fairness Analysis
 We want to determine whether our Final Random Forest model performs differently for recipes with fewer ingredients compared to recipes with more ingredients.
